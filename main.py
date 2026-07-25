@@ -1,80 +1,53 @@
-class Imovel:
-    valor_contrato = 2000.00
+from orcamento import orcamento
+from Imovel import Apartamento, Casa, Estudio 
 
-    def __init__(self):
-        self.valor_base = 0
-        self.garagem = False
-        self.quartos = 1
+def main():
+    print("==== Sistema de Orçamento ====\n")
+    print("Tipo de imóvel:")
+    print("1 - Apartamento")
+    print("2 - Casa")
+    print("3 - Estúdio\n")
 
-    def calcular_total(self):
-        total = self.valor_base
-        if self.garagem:
-            total += 300.00
-        return total
+    tipo = input("Escolha ( 1/ 2/ 3/): ")
 
-    def parcelas_contrato(self, num_parcelas):
-        return self.valor_contrato / num_parcelas
+    if tipo == "1":
+        quartos = int(input("Número de Quartos: "))
+        garagem = input("Tem garagem ? (s/n)").lower() == "s"
+        criancas = input("Tem crianças ? (s/n):").lower() == "s"
+        imovel = Apartamento(quartos=quartos, garagem=garagem, tem_criacas=criancas)
+        nome = "Apartamento"
 
-class Apartamento(Imovel):
-    def __init__(self, quartos=1, garagem=False, tem_criancas=True):
-        super().__init__()
-        self.valor_base = 700.00 * quartos
-        self.quartos = quartos
-        self.garagem = garagem
-        self.tem_criancas = tem_criancas
+    elif tipo == "2":
+        quartos = int(input("Número de quartos: "))
+        garagem = input("Tem garagem ? (s/n)").lower() == "s"
+        imovel = Casa (quartos=quartos, garagem=garagem)
+        nome = "Casa"
 
-    def calcular_total(self):
-        total = super().calcular_total()
-        if self.quartos == 2:
-            total += 200.00
-        if not self.tem_criancas:
-            total *= 0.95
-        return total
+    elif tipo == "3":
+        vagas = int(input("Vagas extras: "))
+        imovel = Estudio(vagas_extras=vagas)
+        nome = "Estúdio"
 
-class Casa(Imovel):
-    def __init__(self, quartos=1, garagem=False):
-        super().__init__()
-        self.valor_base = 900.00 * quartos
-        self.quartos = quartos
-        self.garagem = garagem
+    else:
+        print("Opção inválida!")
+        return
 
-    def calcular_total(self):
-        total = super().calcular_total()
-        if self.quartos == 2:
-            total += 250.00
-        return total
-        
-
-class Estudio(Imovel):
-    def __init__(self, vagas_extras=0):
-        super().__init__()
-        self.valor_base = 1200.00
-        self.vagas_extras = vagas_extras
-
-    def calcular_total(self):
-        total = self.valor_base
-        if self.vagas_extras > 0:
-            total += 250.00
-            total += self.vagas_extras * 60.00
-        return total
-
-"""class orcamento:
-    def __init__(self, imovel):
-        self.imovel = imovel
-
-    def gerar_csv(self):
-        pass
+    while True:
+        try:
+            num_parcelas = int(input("numero de parcelas: "))
+            break
+        except ValueError:
+            print("Digite um número válido!")
 
 
-class Login:
-    pass
-"""
-# TESTE — apaga depois
-ap = Apartamento(quartos=2, garagem=True, tem_criancas=False)
-print(f"Apartamento: R$ {ap.calcular_total():.2f}")
-
-casa = Casa(quartos=2, garagem=True)
-print(f"Casa: R$ {casa.calcular_total():.2f}")
-
-est = Estudio(vagas_extras=2)
-print(f"Estudio: R$ {est.calcular_total():.2f}")
+    orc = orcamento(nome, num_parcelas)
+    total = imovel.calcular_total()
+    parcela = imovel.parcelas_contrato(num_parcelas)
+    
+    print(f"\nAluguel mensal: R$ {total:.2f}")
+    print(f"Parcela do contrato: R$ {parcela:.2f}")
+    print(f"Total primeiro mês: R$ {total + parcela:.2f}")
+    
+    salvar = input("\nGerar CSV? (s/n): ").lower()
+    if salvar == "s":
+           orc.gerar_csv()
