@@ -1,6 +1,8 @@
 from orcamento import orcamento
 from Imovel import Apartamento, Casa, Estudio
 
+from interface.login import TelaLogin
+
 def main():
     print("==== Sistema de Orçamento ====\n")
     print("Tipo de imóvel:")
@@ -57,4 +59,4 @@ def main():
         orc.gerar_csv(imovel)
 
 if __name__ == "__main__":
-    main()
+    TelaLogin().iniciar()
